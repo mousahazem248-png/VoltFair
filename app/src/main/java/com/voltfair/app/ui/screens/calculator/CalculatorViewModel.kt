@@ -45,6 +45,7 @@ data class CalculatorUiState(
     val cableMaterial: CableMaterial = CableMaterial.PURE_COPPER,
     val customResistivityText: String = "0.0175",
     val weakJointsCount: Int = 0,
+    val measured7DayHours: Double = 0.0,
     val showStepByStep: Boolean = false,
     val result: LossCalculationResult = ElectricityMathEngine.calculateLoss(LossCalculationInput()),
     val electronicComparisonResult: LossCalculationResult = ElectricityMathEngine.calculateLoss(
@@ -88,8 +89,25 @@ class CalculatorViewModel(
                 )
             }
             // Keep currency synced when updated in Settings
-            repository.preferencesFlow.collect { latest ->
-                _uiState.update { it.copy(currencySymbol = latest.currencySymbol) }
+            launch {
+                repository.preferencesFlow.collect { latest ->
+                    _uiState.update { it.copy(currencySymbol = latest.currencySymbol) }
+                }
+            }
+            launch {
+                repository.rolling7DaySupplyHoursFlow.collect { hours ->
+                    _uiState.update { it.copy(measured7DayHours = hours) }
+                }
+            }
+        }
+    }
+
+    fun syncSupplyHoursFromPowerWindow() {
+        val measured = _uiState.value.measured7DayHours
+        if (measured >= 0.5) {
+            val rounded = kotlin.math.round(measured * 10.0) / 10.0
+            _uiState.update { state ->
+                recalculate(state.copy(supplyHours = rounded, supplyHoursText = fmtInput(rounded)))
             }
         }
     }

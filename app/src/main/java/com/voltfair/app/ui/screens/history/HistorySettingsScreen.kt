@@ -41,6 +41,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -271,6 +273,64 @@ fun HistorySettingsScreen(
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(strings.applyDefaults, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        // Automatic Power-Window Logger Card
+        item {
+            EngineeringCard(borderColor = Cyan900) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SectionHeader(
+                        title = if (strings.isArabic) "تتبع ساعات وصل الكهرباء تلقائياً" else "Auto Power-Window Logger",
+                        icon = Icons.Default.Speed,
+                        accent = Emerald500,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PillBadge(
+                        text = "${Formatters.fmt(state.rolling7DaySupplyHours, 1)} h / 7d",
+                        color = Cyan500
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (strings.isArabic) "تسجيل وصل/فصل الشاحن لحساب T الفعلي" else "Track AC power ON/OFF for real 7d T",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Slate300,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = state.preferences.autoTrackPowerWindow,
+                        onCheckedChange = viewModel::setAutoTrackPowerWindow,
+                        colors = SwitchDefaults.colors(checkedThumbColor = Slate950, checkedTrackColor = Emerald500)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (strings.isArabic) "إشعار محلي عند عودة أو انقطاع الكهرباء" else "Local alert when grid power returns/drops",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Slate300,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = state.preferences.powerAlertNotifications,
+                        onCheckedChange = viewModel::setPowerAlertNotifications,
+                        colors = SwitchDefaults.colors(checkedThumbColor = Slate950, checkedTrackColor = Cyan500)
+                    )
                 }
             }
         }

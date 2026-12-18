@@ -13,7 +13,9 @@ import com.voltfair.app.data.local.entity.BillingCycleEntity
 import com.voltfair.app.data.local.entity.BillingCycleUserShareEntity
 import com.voltfair.app.data.local.entity.BillingCycleWithShares
 import com.voltfair.app.data.local.entity.CalibrationLogEntity
+import com.voltfair.app.data.local.entity.PowerSessionEntity
 import com.voltfair.app.data.local.entity.SubUserEntity
+import com.voltfair.app.data.powermonitor.PowerWindowMonitor
 import com.voltfair.app.data.preferences.UserPreferences
 import com.voltfair.app.data.preferences.UserPreferencesRepository
 import com.voltfair.app.domain.model.BillSplitResult
@@ -24,12 +26,15 @@ import kotlinx.coroutines.flow.Flow
 
 class VoltFairRepository(
     private val database: VoltFairDatabase,
-    private val preferencesRepository: UserPreferencesRepository
+    private val preferencesRepository: UserPreferencesRepository,
+    val powerWindowMonitor: PowerWindowMonitor
 ) {
     val subUsersFlow: Flow<List<SubUserEntity>> = database.subUserDao().observeAll()
     val billingHistoryFlow: Flow<List<BillingCycleWithShares>> = database.billingCycleDao().observeAllWithShares()
     val calibrationLogsFlow: Flow<List<CalibrationLogEntity>> = database.calibrationLogDao().observeAll()
     val preferencesFlow: Flow<UserPreferences> = preferencesRepository.preferencesFlow
+    val rolling7DaySupplyHoursFlow: Flow<Double> = powerWindowMonitor.observeRolling7DayHours()
+    val recentPowerSessionsFlow: Flow<List<PowerSessionEntity>> = powerWindowMonitor.observeRecentSessions()
 
     suspend fun upsertSubUser(user: SubUserEntity): Long {
         return database.subUserDao().insert(user)

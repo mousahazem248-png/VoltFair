@@ -59,6 +59,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.voltfair.app.core.export.ReceiptCardRenderer
+import com.voltfair.app.core.export.ReceiptCardRequest
 import com.voltfair.app.data.local.entity.SubUserEntity
 import com.voltfair.app.domain.math.ElectricityMathEngine
 import com.voltfair.app.domain.model.CableMaterial
@@ -383,6 +385,63 @@ fun SplitterScreen(
                                 valueColor = Emerald500,
                                 modifier = Modifier.weight(1f)
                             )
+                        }
+
+                        // Visual PNG Receipt Card (with Offline QR) & PDF Share
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    ReceiptCardRenderer.exportAndSharePng(
+                                        context = context,
+                                        req = ReceiptCardRequest(
+                                            userResult = userResult,
+                                            cycleLabel = state.cycleLabel,
+                                            tariffPerKwh = state.preferences.defaultTariff,
+                                            currency = currency,
+                                            splitMethod = state.splitMethod,
+                                            isDarkStyle = true,
+                                            isArabic = strings.isArabic
+                                        )
+                                    )
+                                },
+                                border = BorderStroke(1.dp, Cyan500.copy(alpha = 0.6f)),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = if (strings.isArabic) "🖼️ إيصال PNG + QR" else "🖼️ PNG + QR Card",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Cyan500
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    ReceiptCardRenderer.exportAndSharePdf(
+                                        context = context,
+                                        req = ReceiptCardRequest(
+                                            userResult = userResult,
+                                            cycleLabel = state.cycleLabel,
+                                            tariffPerKwh = state.preferences.defaultTariff,
+                                            currency = currency,
+                                            splitMethod = state.splitMethod,
+                                            isDarkStyle = false,
+                                            isArabic = strings.isArabic
+                                        )
+                                    )
+                                },
+                                border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.6f)),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = if (strings.isArabic) "📄 فاتورة PDF" else "📄 PDF Invoice",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Emerald500
+                                )
+                            }
                         }
                     }
                 }

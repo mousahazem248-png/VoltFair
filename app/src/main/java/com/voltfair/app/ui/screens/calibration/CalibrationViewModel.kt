@@ -20,7 +20,11 @@ import kotlinx.coroutines.launch
 
 enum class CalibrationMode {
     PULSE_VS_REV,
-    BEFORE_AFTER
+    BEFORE_AFTER,
+    OPTICAL_LED,
+    LIVE_TICKER,
+    BATTERY_SOC,
+    QR_SCANNER
 }
 
 data class CalibrationUiState(
@@ -201,6 +205,7 @@ class CalibrationViewModel(
                         healthName = state.readingResult.health.name
                     )
                 }
+                else -> return@launch
             }
             repository.saveCalibrationLog(log)
             onSaved()

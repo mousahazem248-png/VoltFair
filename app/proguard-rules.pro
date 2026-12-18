@@ -21,6 +21,17 @@
 -keepclasseswithmembers class com.voltfair.app.data.backup.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keep,includedescriptorclasses class com.voltfair.app.core.export.**$$serializer { *; }
+-keepclassmembers class com.voltfair.app.core.export.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.voltfair.app.core.export.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep ZXing QR encoder/decoder
+-keep class com.google.zxing.** { *; }
+-dontwarn com.google.zxing.**
 
 # Keep Kotlin Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}

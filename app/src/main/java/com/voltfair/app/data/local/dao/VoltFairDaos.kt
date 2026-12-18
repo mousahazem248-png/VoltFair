@@ -11,6 +11,7 @@ import com.voltfair.app.data.local.entity.BillingCycleEntity
 import com.voltfair.app.data.local.entity.BillingCycleUserShareEntity
 import com.voltfair.app.data.local.entity.BillingCycleWithShares
 import com.voltfair.app.data.local.entity.CalibrationLogEntity
+import com.voltfair.app.data.local.entity.PowerSessionEntity
 import com.voltfair.app.data.local.entity.SubUserEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -82,5 +83,23 @@ interface CalibrationLogDao {
     suspend fun deleteById(id: Long)
 
     @Query("DELETE FROM calibration_logs")
+    suspend fun clearAll()
+}
+
+@Dao
+interface PowerSessionDao {
+    @Query("SELECT * FROM power_sessions WHERE startMillis >= :sinceMillis OR endMillis IS NULL OR endMillis >= :sinceMillis ORDER BY startMillis DESC")
+    fun observeSessionsSince(sinceMillis: Long): Flow<List<PowerSessionEntity>>
+
+    @Query("SELECT * FROM power_sessions WHERE endMillis IS NULL ORDER BY startMillis DESC LIMIT 1")
+    suspend fun getActiveSession(): PowerSessionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(session: PowerSessionEntity): Long
+
+    @Query("UPDATE power_sessions SET endMillis = :endMillis WHERE id = :id")
+    suspend fun closeSession(id: Long, endMillis: Long)
+
+    @Query("DELETE FROM power_sessions")
     suspend fun clearAll()
 }

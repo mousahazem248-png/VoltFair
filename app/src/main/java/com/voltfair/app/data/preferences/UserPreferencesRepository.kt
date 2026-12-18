@@ -3,6 +3,7 @@ package com.voltfair.app.data.preferences
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -29,7 +30,9 @@ data class UserPreferences(
     val defaultMeterType: MeterType = MeterType.ELECTRONIC,
     val defaultLoadProfile: LoadProfile = LoadProfile.NORMAL,
     val lastMasterReadingKwh: Double = 0.0,
-    val languageCode: String = "ar"
+    val languageCode: String = "ar",
+    val autoTrackPowerWindow: Boolean = false,
+    val powerAlertNotifications: Boolean = true
 ) {
     val totalWeeklyHours: Double
         get() = (hoursPerDay * daysPerWeek).coerceAtLeast(1.0)
@@ -50,6 +53,8 @@ class UserPreferencesRepository(private val context: Context) {
         val DEFAULT_LOAD_PROFILE = stringPreferencesKey("default_load_profile")
         val LAST_MASTER_READING = doublePreferencesKey("last_master_reading")
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val AUTO_TRACK_POWER = booleanPreferencesKey("auto_track_power_window")
+        val POWER_ALERT_NOTIF = booleanPreferencesKey("power_alert_notifications")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.voltFairDataStore.data.map { prefs ->
@@ -71,7 +76,9 @@ class UserPreferencesRepository(private val context: Context) {
                 LoadProfile.valueOf(prefs[Keys.DEFAULT_LOAD_PROFILE] ?: LoadProfile.NORMAL.name)
             }.getOrDefault(LoadProfile.NORMAL),
             lastMasterReadingKwh = prefs[Keys.LAST_MASTER_READING] ?: 0.0,
-            languageCode = prefs[Keys.LANGUAGE_CODE] ?: "ar"
+            languageCode = prefs[Keys.LANGUAGE_CODE] ?: "ar",
+            autoTrackPowerWindow = prefs[Keys.AUTO_TRACK_POWER] ?: false,
+            powerAlertNotifications = prefs[Keys.POWER_ALERT_NOTIF] ?: true
         )
     }
 
@@ -93,6 +100,8 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.DEFAULT_LOAD_PROFILE] = updated.defaultLoadProfile.name
             prefs[Keys.LAST_MASTER_READING] = updated.lastMasterReadingKwh
             prefs[Keys.LANGUAGE_CODE] = updated.languageCode
+            prefs[Keys.AUTO_TRACK_POWER] = updated.autoTrackPowerWindow
+            prefs[Keys.POWER_ALERT_NOTIF] = updated.powerAlertNotifications
         }
     }
 

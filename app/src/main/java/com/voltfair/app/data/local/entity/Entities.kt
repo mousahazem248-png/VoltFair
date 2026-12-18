@@ -89,3 +89,10 @@ data class CalibrationLogEntity(
     val healthName: String,
     val notes: String = ""
 )
+
+@Entity(tableName = "power_sessions")
+data class PowerSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startMillis: Long,
+    val endMillis: Long? = null
+)

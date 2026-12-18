@@ -2,6 +2,7 @@ package com.voltfair.app.ui.screens.calibration
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CompareArrows
@@ -26,14 +28,17 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.voltfair.app.core.export.QrScannerPanel
+import com.voltfair.app.feature.battery.BatteryEstimatorPanel
+import com.voltfair.app.feature.liveticker.LiveTickerPanel
+import com.voltfair.app.feature.opticalmeter.OpticalMeterPanel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -102,39 +107,64 @@ fun CalibrationScreen(
             }
         }
 
-        // Mode Selector
+        // Mode Selector (6 Pro Engineering Lab & Field Tools)
         item {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = state.mode == CalibrationMode.PULSE_VS_REV,
-                    onClick = { viewModel.setMode(CalibrationMode.PULSE_VS_REV) },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = Cyan900,
-                        activeContentColor = Slate100,
-                        inactiveContainerColor = Slate850,
-                        inactiveContentColor = Slate400
+            val modes = listOf(
+                CalibrationMode.PULSE_VS_REV to strings.modePulseRev,
+                CalibrationMode.BEFORE_AFTER to strings.modeBeforeAfter,
+                CalibrationMode.OPTICAL_LED to (if (strings.isArabic) "📷 كاميرا الواط" else "📷 Optical LED"),
+                CalibrationMode.LIVE_TICKER to (if (strings.isArabic) "⏱️ عدّاد التكلفة" else "⏱️ Live Ticker"),
+                CalibrationMode.BATTERY_SOC to (if (strings.isArabic) "🔋 البطارية" else "🔋 Battery SoC"),
+                CalibrationMode.QR_SCANNER to (if (strings.isArabic) "🔍 مسح إيصال QR" else "🔍 Scan QR")
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                modes.forEach { (mode, label) ->
+                    FilterChip(
+                        selected = state.mode == mode,
+                        onClick = { viewModel.setMode(mode) },
+                        label = { Text(label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Cyan900,
+                            selectedLabelColor = Slate100,
+                            containerColor = Slate850,
+                            labelColor = Slate400
+                        )
                     )
-                ) {
-                    Text(strings.modePulseRev)
-                }
-                SegmentedButton(
-                    selected = state.mode == CalibrationMode.BEFORE_AFTER,
-                    onClick = { viewModel.setMode(CalibrationMode.BEFORE_AFTER) },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = Cyan900,
-                        activeContentColor = Slate100,
-                        inactiveContainerColor = Slate850,
-                        inactiveContentColor = Slate400
-                    )
-                ) {
-                    Text(strings.modeBeforeAfter)
                 }
             }
         }
 
-        if (state.mode == CalibrationMode.PULSE_VS_REV) {
+        if (state.mode == CalibrationMode.OPTICAL_LED) {
+            item {
+                OpticalMeterPanel(
+                    tariffPerKwh = state.tariffPerKwh,
+                    currencySymbol = state.currencySymbol
+                )
+            }
+        } else if (state.mode == CalibrationMode.LIVE_TICKER) {
+            item {
+                LiveTickerPanel(
+                    tariffPerKwh = state.tariffPerKwh,
+                    currencySymbol = state.currencySymbol
+                )
+            }
+        } else if (state.mode == CalibrationMode.BATTERY_SOC) {
+            item {
+                BatteryEstimatorPanel(
+                    tariffPerKwh = state.tariffPerKwh,
+                    currencySymbol = state.currencySymbol
+                )
+            }
+        } else if (state.mode == CalibrationMode.QR_SCANNER) {
+            item {
+                QrScannerPanel()
+            }
+        } else if (state.mode == CalibrationMode.PULSE_VS_REV) {
             // Constants & Exact GCD Ratio
             item {
                 EngineeringCard(borderColor = Cyan900) {

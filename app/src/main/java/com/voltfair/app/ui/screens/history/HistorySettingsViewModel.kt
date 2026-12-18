@@ -23,7 +23,8 @@ data class HistorySettingsUiState(
     val daysPerWeekText: String = "7",
     val voltageText: String = "150",
     val cableLengthText: String = "15",
-    val cableAreaText: String = "1.5"
+    val cableAreaText: String = "1.5",
+    val rolling7DaySupplyHours: Double = 0.0
 )
 
 class HistorySettingsViewModel(
@@ -37,6 +38,11 @@ class HistorySettingsViewModel(
 
     init {
         viewModelScope.launch {
+            launch {
+                repository.rolling7DaySupplyHoursFlow.collect { hours ->
+                    _uiState.update { it.copy(rolling7DaySupplyHours = hours) }
+                }
+            }
             combine(
                 repository.billingHistoryFlow,
                 repository.calibrationLogsFlow,
@@ -82,6 +88,18 @@ class HistorySettingsViewModel(
     fun setLanguage(languageCode: String) {
         viewModelScope.launch {
             repository.updatePreferences { it.copy(languageCode = languageCode) }
+        }
+    }
+
+    fun setAutoTrackPowerWindow(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updatePreferences { it.copy(autoTrackPowerWindow = enabled) }
+        }
+    }
+
+    fun setPowerAlertNotifications(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updatePreferences { it.copy(powerAlertNotifications = enabled) }
         }
     }
 

@@ -621,6 +621,27 @@ fun CalculatorScreen(
                     )
                 }
 
+                // 1-Tap Sync T from Automatic Power-Window Logger
+                if (state.measured7DayHours >= 0.1) {
+                    FilterChip(
+                        selected = false,
+                        onClick = viewModel::syncSupplyHoursFromPowerWindow,
+                        label = {
+                            Text(
+                                text = if (strings.isArabic) {
+                                    "⚡ مزامنة T من الساعات المقاسة (${Formatters.fmt(state.measured7DayHours, 1)} ساعة)"
+                                } else {
+                                    "⚡ Sync T from Measured 7d Hours (${Formatters.fmt(state.measured7DayHours, 1)} h)"
+                                }
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Cyan900.copy(alpha = 0.4f),
+                            labelColor = Cyan500
+                        )
+                    )
+                }
+
                 // Meter Type
                 Text(strings.meterPowerWatts, style = MaterialTheme.typography.labelLarge, color = Slate400)
                 Row(
