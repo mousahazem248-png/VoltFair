@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Meter Dial Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M29,72 A30,30 0 1,1 79,72"
+        android:strokeWidth="3.5"
+        android:strokeColor="#06B6D4"
+        android:strokeLineCap="round" />
+
+    <!-- Dial Ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,23 L54,28 M31,42 L35,44 M77,42 L73,44"
+        android:strokeWidth="2.5"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+
+    <!-- Balanced Scale Beam -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M30,72 L78,72"
+        android:strokeWidth="3"
+        android:strokeColor="#10B981"
+        android:strokeLineCap="round" />
+
+    <!-- Scale Center Pivot & Base -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,72 L46,84 L62,84 Z" />
+
+    <!-- Left & Right Scale Pans -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,77 Q34,82 40,77 M68,77 Q74,82 80,77"
+        android:strokeWidth="2.5"
+        android:strokeColor="#F59E0B"
+        android:strokeLineCap="round" />
+
+    <!-- Electric Bolt Centerpiece -->
+    <path
+        android:fillColor="#06B6D4"
+        android:pathData="M57,31 L42,54 L53,54 L49,68 L66,46 L55,46 Z" />
+</vector>
